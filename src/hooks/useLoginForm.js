@@ -114,11 +114,12 @@ export const useLoginForm = () => {
     const result = await response.json();
     
     if (response.ok && result.success) {
+      login(result.user, result.token);
       setSuccess(true);
+
       setTimeout(() => {
-        setIsLogin(true);
-        setSuccess(false);
-      }, 2000);
+        navigate('/dashboard');
+      }, 1500);
     } else {
       setError({ general: result.message || 'Registration failed' });
     }

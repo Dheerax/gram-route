@@ -109,6 +109,24 @@ function Reports() {
     resolved: reports.filter(r => r.status === "resolved").length
   };
 
+  const deleteReport = async (reportId) => {
+    if (!confirm("Are you sure you want to delete this report?")) return;
+    
+    try {
+      const response = await fetch(`http://localhost:5000/api/reports/${reportId}`, {
+        method: "DELETE"
+      })
+      if (response.ok) {
+        setReports(reports.filter(r => r.id !== reportId));
+      } else {
+        setError("Failed to delete report");
+      }
+    } catch (error) {
+      console.error("Error deleting report:", error);
+      setError("Failed to delete report");
+    }
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 p-6">
@@ -336,9 +354,9 @@ function Reports() {
                 >
                   {/* Image Section */}
                   <div className={`relative ${viewMode === "list" ? "w-48 h-32" : "w-full h-48"} bg-gray-100 overflow-hidden`}>
-                    {report.file_name ? (
+                    {report.image_url ? (
                       <img
-                        src={`/uploads/${report.file_name}`}
+                        src={report.image_url}
                         alt={report.title}
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         onError={(e) => {
@@ -509,9 +527,9 @@ function Reports() {
                   <div className="p-6">
                     {/* Image Section */}
                     <div className="w-full h-80 bg-gray-100 rounded-2xl mb-6 overflow-hidden">
-                      {selectedReport.file_name ? (
+                      {selectedReport.image_url ? (
                         <img
-                          src={`/uploads/${selectedReport.file_name}`}
+                          src={selectedReport.image_url}
                           alt={selectedReport.title}
                           className="w-full h-full object-cover"
                           onError={(e) => {

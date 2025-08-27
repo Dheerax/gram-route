@@ -55,10 +55,10 @@ function Profile() {
 
   const fetchUserStats = async () => {
     try {
-      const response = await authenticatedFetch("http://localhost:5000/api/user/stats");
+      const response = await authenticatedFetch(`http://localhost:5000/api/users/${user.id}/stats`);
       const data = await response.json();
       if (response.ok) {
-        setUserStats(data.stats);
+        setUserStats(data);
       }
     } catch (error) {
       console.error("Failed to fetch user stats:", error);

@@ -21,12 +21,20 @@ import {
   Zap,
   Star
 } from 'lucide-react';
+// import { s } from 'framer-motion/client';  
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [notifications, setNotifications] = useState(3);
+  const [loading, setLoading] = useState(false);
+  const [userStats, setUserStats] = useState({
+    totalReports: 0,
+    resolvedReports: 0,
+    pendingReports: 0,
+    points: 0
+  });
   const location = useLocation();
   const { isAuthenticated, user, logout } = useAuth();
 
@@ -54,6 +62,46 @@ function Navbar() {
     setIsMenuOpen(false);
     setIsProfileOpen(false);
   };
+
+  // Fetch user statistics when authenticated
+  useEffect(() => {
+    const fetchUserStats = async () => {
+      if (!isAuthenticated || !user) {
+        console.log("User not authenticated!")
+        return;
+      } 
+
+      setLoading(true);
+      try {
+        const response = await fetch(`http://localhost:5000/api/users/${user.id}/stats`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (response.ok) {
+          console.log(user);
+          console.log("Got response");
+          const stats = await response.json();
+          setUserStats({
+            totalReports: stats.totalReports,
+            resolvedReports: stats.resolvedReports,
+            pendingReports: stats.pendingReports,
+            points: stats.points
+          });
+        } else {
+          console.error("Failed to fetch user stats:", response.status);
+        }
+      } catch (error) {
+        console.error("Error fetching user stats:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchUserStats();
+  }, [isAuthenticated, user]);
 
   // Enhanced animation variants
   const navVariants = {
@@ -324,15 +372,15 @@ function Navbar() {
                             className="px-4 py-2 grid grid-cols-3 gap-3 border-b border-gray-100"
                           >
                             <div className="text-center">
-                              <div className="font-bold text-blue-600 text-sm">12</div>
+                              <div className="font-bold text-blue-600 text-sm">{userStats.totalReports}</div>
                               <div className="text-xs text-gray-500">Reports</div>
                             </div>
                             <div className="text-center">
-                              <div className="font-bold text-green-600 text-sm">8</div>
+                              <div className="font-bold text-green-600 text-sm">{userStats.resolvedReports}</div>
                               <div className="text-xs text-gray-500">Resolved</div>
                             </div>
                             <div className="text-center">
-                              <div className="font-bold text-purple-600 text-sm">340</div>
+                              <div className="font-bold text-purple-600 text-sm">{userStats.points}</div>
                               <div className="text-xs text-gray-500">Points</div>
                             </div>
                           </motion.div>

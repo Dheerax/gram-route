@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from './AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { uploadFileToCloudinary } from "../hooks/cloudinary";
 import {
   FileText,
   Upload,
@@ -274,17 +275,26 @@ function Report() {
     if (!validateForm()) {
       return;
     }
-
+    
     setIsSubmitting(true);
-
+    
     try {
+    let imageUrl = null;
+    let imagePublicId = null;
+    if (file) {
+      const uploadResult = await uploadFileToCloudinary(file);
+      imageUrl = uploadResult.secure_url;
+      imagePublicId = uploadResult.public_id;
+    }
       const reportData = {
         title: title.trim(),
         description: description.trim(),
         category: category,
         priority: priority,
         latitude: location?.latitude || null,
-        longitude: location?.longitude || null
+        longitude: location?.longitude || null,
+        image_url: imageUrl,
+        image_public_id: imagePublicId
       };
 
       const response = await authenticatedFetch('http://localhost:5000/api/reports', {
