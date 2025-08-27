@@ -58,4 +58,10 @@ router.get("/", authenticateToken, async (req, res) => {
   }
 });
 
+router.get("/:reportId", authenticateToken, async (req, res) => {
+  try {
+    
+  }
+})
+
 export default router;
