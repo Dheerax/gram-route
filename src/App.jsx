@@ -7,6 +7,7 @@ import Login from './pages/Login';
 import Report from './pages/Report';
 import Reports from './pages/Reports';
 import Profile from './pages/Profile';
+import Admin from './pages/Admin';
 
 // ✅ Protected Route Component
 function ProtectedRoute({ children }) {
@@ -89,6 +90,15 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <Profile />
+            </ProtectedRoute>
+          } 
+        />
+
+        <Route 
+          path="/admin" 
+          element={
+            <ProtectedRoute>
+              <Admin />
             </ProtectedRoute>
           } 
         />

@@ -23,12 +23,17 @@ router.post("/login", async (req, res) => {
     }
     
     const user = await pool.query(
-      "SELECT id, username, first_name, last_name, phone, address, score FROM users WHERE email = $1",
+      "SELECT id, username, first_name, last_name, phone, address, score, is_admin, is_active FROM users WHERE email = $1",
       [email]
     );
 
     if (user.rows.length === 0) {
       return res.json({ success: false, message: "User not Found!" });
+    }
+
+    // Check if user account is active
+    if (!user.rows[0].is_active) {
+      return res.json({ success: false, message: "Account has been deactivated. Please contact support." });
     }
 
     const passwordQuery = await pool.query(
@@ -41,11 +46,20 @@ router.post("/login", async (req, res) => {
       return res.json({ success: false, message: "Password incorrect" });
     }
 
+    // This check is redundant since we already checked above, but keeping for clarity
+    if (!user.rows[0].is_active) {
+      return res.json({
+        success: false, message: "Your account has been deactivated. Please contact support.",
+        deactivated: true
+      });
+    }
+
     const token = jwt.sign(
       {
         userId: user.rows[0].id,
-        email: user.rows[0].email,
+        email: email,
         username: user.rows[0].username,
+        isAdmin: user.rows[0].is_admin,
       },
       process.env.JWT_SECRET || "NONE",
       { expiresIn: "24h" }
@@ -57,8 +71,9 @@ router.post("/login", async (req, res) => {
       token: token,
       user: {
         id: user.rows[0].id,
-        email: user.rows[0].email,
+        email: email,
         username: user.rows[0].username,
+        isAdmin: user.rows[0].is_admin,
       },
     });
   } catch (error) {

@@ -85,16 +85,18 @@ export const useLoginForm = () => {
     });
     
     const result = await response.json();
-    
+    // In the handleLogin function, after getting the response:
     if (response.ok && result.success) {
       login(result.user, result.token);
-      setSuccess(true);
-      
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 1500);
+      navigate('/dashboard');
     } else {
-      setError({ general: result.message || 'Login failed' });
+      if (result.deactivated) {
+        setError({
+          general: "Account Deactivated: Your account has been temporarily suspended. Please contact our support team for assistance."
+        }); 
+      } else {
+        setError({ general: result.message || "Login failed" });
+      }
     }
   };
 

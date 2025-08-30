@@ -102,7 +102,7 @@ function Report() {
         setIsLoadingLocation(false);
       },
       (error) => {
-        // let errorMessage = "Unable to retrieve location";
+        let errorMessage = "Unable to retrieve location";
         switch (error.code) {
           case error.PERMISSION_DENIED:
             errorMessage = "Location access denied by user";
@@ -113,9 +113,9 @@ function Report() {
           case error.TIMEOUT:
             errorMessage = "Location request timed out";
             break;
-          // default:
-          //   errorMessage = "An unknown error occurred";
-          //   break;
+          default:
+            errorMessage = "An unknown error occurred";
+            break;
         }
         setLocationError(errorMessage);
         setIsLoadingLocation(false);

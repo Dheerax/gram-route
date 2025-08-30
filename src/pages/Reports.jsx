@@ -113,11 +113,12 @@ function Reports() {
     if (!confirm("Are you sure you want to delete this report?")) return;
     
     try {
-      const response = await fetch(`http://localhost:5000/api/reports/${reportId}`, {
+      const response = await authenticatedFetch(`http://localhost:5000/api/reports/${reportId}`, {
         method: "DELETE"
       })
       if (response.ok) {
         setReports(reports.filter(r => r.id !== reportId));
+        setSelectedReport(null); // Close modal if open
       } else {
         setError("Failed to delete report");
       }
@@ -127,6 +128,34 @@ function Reports() {
     }
   }
 
+  // Marking report as solved
+  const markReportAsResolved = async (reportId, isResolved) => {
+    try {
+      const newStatus = isResolved ? "pending" : "resolved";
+      
+      const response = await authenticatedFetch(`http://localhost:5000/api/reports/${reportId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ status: newStatus })
+      });
+
+      if (response.ok) {
+        setReports(reports.map(r => 
+          r.id === reportId ? { ...r, status: newStatus } : r
+        ));
+      } else {
+        setError("Failed to update report status");
+      }
+    } catch (error) {
+      console.error("Error updating report status:", error);
+      setError("Failed to update report status");
+    }
+  }
+
+
+  
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 p-6">
@@ -605,7 +634,7 @@ function Reports() {
                     {/* Action Buttons */}
                     <div className="flex flex-wrap gap-3">
                       <motion.button
-                        className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-200 shadow-lg"
+                        className="flex items-center space-x-2 px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl hover:from-blue-600 hover:to-blue-700 transition-all duration-200 shadow-lg"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                       >
@@ -614,16 +643,20 @@ function Reports() {
                       </motion.button>
                       
                       <motion.button
-                        className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl hover:from-green-600 hover:to-green-700 transition-all duration-200 shadow-lg"
+                        className="flex items-center space-x-2 px-4 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-xl hover:from-green-600 hover:to-green-700 transition-all duration-200 shadow-lg"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
+                        onClick={() => {
+                          markReportAsResolved(selectedReport.id, selectedReport.status === 'resolved');
+                          setSelectedReport(null);
+                        }}
                       >
                         <CheckCircle className="w-4 h-4" />
-                        <span>Mark as Resolved</span>
+                        <span>{selectedReport.status === 'resolved' ? 'Mark as Pending' : 'Mark as Resolved'}</span>
                       </motion.button>
                       
                       <motion.button
-                        className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-xl hover:from-purple-600 hover:to-purple-700 transition-all duration-200 shadow-lg"
+                        className="flex items-center space-x-2 px-4 py-3 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-xl hover:from-purple-600 hover:to-purple-700 transition-all duration-200 shadow-lg"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                       >
@@ -632,12 +665,25 @@ function Reports() {
                       </motion.button>
                       
                       <motion.button
-                        className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-gray-500 to-gray-600 text-white rounded-xl hover:from-gray-600 hover:to-gray-700 transition-all duration-200 shadow-lg"
+                        className="flex items-center space-x-2 px-4 py-3 bg-gradient-to-r from-gray-500 to-gray-600 text-white rounded-xl hover:from-gray-600 hover:to-gray-700 transition-all duration-200 shadow-lg"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                       >
                         <ExternalLink className="w-4 h-4" />
                         <span>Open Details</span>
+                      </motion.button>
+
+                      <motion.button
+                        className="flex items-center space-x-2 px-4 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl hover:from-red-600 hover:to-red-700 transition-all duration-200 shadow-lg"
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                        onClick={() => {
+                          deleteReport(selectedReport.id);
+                          setSelectedReport(null);
+                        }}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        <span>Delete Report</span>
                       </motion.button>
                     </div>
                   </div>

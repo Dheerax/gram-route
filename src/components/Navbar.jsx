@@ -36,7 +36,7 @@ function Navbar() {
     points: 0
   });
   const location = useLocation();
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, user, logout, authenticatedFetch, loading: authLoading } = useAuth();
 
   const isActive = (path) => location.pathname === path;
 
@@ -66,30 +66,25 @@ function Navbar() {
   // Fetch user statistics when authenticated
   useEffect(() => {
     const fetchUserStats = async () => {
-      if (!isAuthenticated || !user) {
-        console.log("User not authenticated!")
+      // Don't try to fetch if still loading auth or not authenticated
+      if (authLoading || !isAuthenticated || !user) {
         return;
       } 
 
       setLoading(true);
       try {
-        const response = await fetch(`http://localhost:5000/api/users/${user.id}/stats`, {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`,
-            'Content-Type': 'application/json'
-          }
-        });
+        // Use the reports endpoint to get user stats
+        const response = await authenticatedFetch('http://localhost:5000/api/reports');
 
         if (response.ok) {
-          console.log(user);
-          console.log("Got response");
-          const stats = await response.json();
+          const data = await response.json();
+          const reports = data.reports || [];
+          
           setUserStats({
-            totalReports: stats.totalReports,
-            resolvedReports: stats.resolvedReports,
-            pendingReports: stats.pendingReports,
-            points: stats.points
+            totalReports: reports.length,
+            resolvedReports: reports.filter(r => r.status === 'resolved').length,
+            pendingReports: reports.filter(r => r.status === 'pending').length,
+            points: reports.length * 10 // 10 points per report
           });
         } else {
           console.error("Failed to fetch user stats:", response.status);
@@ -101,7 +96,7 @@ function Navbar() {
       }
     };
     fetchUserStats();
-  }, [isAuthenticated, user]);
+  }, [authLoading, isAuthenticated, user, authenticatedFetch]);
 
   // Enhanced animation variants
   const navVariants = {
@@ -294,6 +289,23 @@ function Navbar() {
                       <span>Report Issue</span>
                     </Link>
                   </motion.div>
+
+                  {/* Admin Panel - Only show for admins */}
+                  {user?.isAdmin && (
+                    <motion.div whileHover={linkHover}>
+                      <Link
+                        to="/admin"
+                        className={`relative flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                          isActive('/admin')
+                            ? 'text-white bg-gradient-to-r from-red-500 to-pink-600 shadow-md'
+                            : 'text-gray-700 hover:text-red-600 hover:bg-red-50'
+                        }`}
+                      >
+                        <Shield size={16} />
+                        <span>Admin Panel</span>
+                      </Link>
+                    </motion.div>
+                  )}
                 </>
               )}
             </div>
