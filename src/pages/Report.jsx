@@ -12,7 +12,7 @@ import {
   Video,
   Check,
   X,
-  Star,
+  StarIcon,
   Zap,
   Shield,
   Crown,
@@ -948,7 +948,7 @@ function Report() {
                 color: "from-yellow-500 to-orange-500"
               },
               {
-                icon: Star,
+                icon: StarIcon,
                 title: "Community Impact",
                 description: "Earn community points and badges for contributing to infrastructure improvements.",
                 color: "from-purple-500 to-pink-500"
