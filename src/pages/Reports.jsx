@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from './AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
+import { API_BASE_URL } from '../config/api';
 import { 
   Filter,
   Search,
@@ -44,7 +45,7 @@ function Reports() {
   const fetchReports = async () => {
     try {
       setLoading(true);
-      const response = await authenticatedFetch("http://localhost:5000/api/reports");
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/reports`);
       const data = await response.json();
 
       if (response.ok) {
@@ -113,7 +114,7 @@ function Reports() {
     if (!confirm("Are you sure you want to delete this report?")) return;
     
     try {
-      const response = await authenticatedFetch(`http://localhost:5000/api/reports/${reportId}`, {
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/reports/${reportId}`, {
         method: "DELETE"
       })
       if (response.ok) {
@@ -133,7 +134,7 @@ function Reports() {
     try {
       const newStatus = isResolved ? "pending" : "resolved";
       
-      const response = await authenticatedFetch(`http://localhost:5000/api/reports/${reportId}`, {
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/reports/${reportId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json"

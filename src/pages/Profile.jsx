@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "./AuthContext";
 import { motion, AnimatePresence } from 'framer-motion';
+import { API_BASE_URL } from '../config/api';
 import {
   User,
   Mail,
@@ -55,7 +56,7 @@ function Profile() {
 
   const fetchUserStats = async () => {
     try {
-      const response = await authenticatedFetch(`http://localhost:5000/api/users/${user.id}/stats`);
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/users/${user.id}/stats`);
       const data = await response.json();
       if (response.ok) {
         setUserStats(data);
@@ -70,7 +71,7 @@ function Profile() {
   const handleSaveProfile = async () => {
     try {
       setSaving(true);
-      const response = await authenticatedFetch("http://localhost:5000/api/user/profile", {
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/user/profile`, {
         method: "PUT",
         body: JSON.stringify(profileData),
       });

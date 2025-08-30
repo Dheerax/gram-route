@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../pages/AuthContext';
+import { API_BASE_URL } from '../config/api';
 import { 
   Menu, 
   X, 
@@ -74,7 +75,7 @@ function Navbar() {
       setLoading(true);
       try {
         // Use the reports endpoint to get user stats
-        const response = await authenticatedFetch('http://localhost:5000/api/reports');
+        const response = await authenticatedFetch(`${API_BASE_URL}/api/reports`);
 
         if (response.ok) {
           const data = await response.json();

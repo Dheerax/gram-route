@@ -3,6 +3,7 @@ import { useAuth } from './AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { uploadFileToCloudinary } from "../hooks/cloudinary";
+import { API_BASE_URL } from '../config/api';
 import {
   FileText,
   Upload,
@@ -297,7 +298,7 @@ function Report() {
         image_public_id: imagePublicId
       };
 
-      const response = await authenticatedFetch('http://localhost:5000/api/reports', {
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/reports`, {
         method: 'POST',
         body: JSON.stringify(reportData)
       });

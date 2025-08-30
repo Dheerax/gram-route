@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../pages/AuthContext';
+import { API_BASE_URL } from '../config/api';
 
 export const useLoginForm = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -78,7 +79,7 @@ export const useLoginForm = () => {
 
   const handleLogin = async () => {
     const data = { email: formData.email, password: formData.password };
-    const response = await fetch('http://localhost:5000/api/login', {
+    const response = await fetch(`${API_BASE_URL}/api/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -107,7 +108,7 @@ export const useLoginForm = () => {
       password: formData.password
     };
     
-    const response = await fetch('http://localhost:5000/api/register', {
+    const response = await fetch(`${API_BASE_URL}/api/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)

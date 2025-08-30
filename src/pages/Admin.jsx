@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from './AuthContext';
 import { motion } from 'framer-motion';
+import { API_BASE_URL } from '../config/api';
 import { 
   Shield, 
   FileText, 
@@ -44,8 +45,8 @@ function Admin() {
       
       // Fetch reports and stats in parallel
       const [reportsRes, statsRes] = await Promise.all([
-        authenticatedFetch("http://localhost:5000/api/admin/reports"),
-        authenticatedFetch("http://localhost:5000/api/admin/stats")
+        authenticatedFetch(`${API_BASE_URL}/api/admin/reports`),
+        authenticatedFetch(`${API_BASE_URL}/api/admin/stats`)
       ]);
 
       if (reportsRes.ok && statsRes.ok) {
@@ -67,7 +68,7 @@ function Admin() {
 
   const updateReportStatus = async (reportId, newStatus) => {
     try {
-      const response = await authenticatedFetch(`http://localhost:5000/api/admin/reports/${reportId}/status`, {
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/admin/reports/${reportId}/status`, {
         method: 'PUT',
         body: JSON.stringify({ status: newStatus })
       });
@@ -91,7 +92,7 @@ function Admin() {
   const deactivateUser = async (userId, isActive) => {
     try {
       const endpoint = isActive ? 'deactivate' : 'activate';
-      const response = await authenticatedFetch(`http://localhost:5000/api/admin/users/${userId}/${endpoint}`, {
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/admin/users/${userId}/${endpoint}`, {
         method: 'PUT'
       });
 

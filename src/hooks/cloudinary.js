@@ -1,7 +1,9 @@
+import { API_BASE_URL } from '../config/api';
+
 export async function uploadFileToCloudinary(file) {
     // Get signature from our backend
     try {
-        const signResponse = await fetch('http://localhost:5000/api/uploads/sign', {
+        const signResponse = await fetch(`${API_BASE_URL}/api/uploads/sign`, {
             headers: {
                 'Authorization': `Bearer ${localStorage.getItem('token')}`
             }

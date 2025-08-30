@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "./AuthContext";
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { API_BASE_URL } from '../config/api';
 import { 
   BarChart3, 
   TrendingUp, 
@@ -42,7 +43,7 @@ function Dashboard() {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const response = await authenticatedFetch("http://localhost:5000/api/reports");
+      const response = await authenticatedFetch(`${API_BASE_URL}/api/reports`);
       const data = await response.json();
 
       if (response.ok) {
